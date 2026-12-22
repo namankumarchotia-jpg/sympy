@@ -510,3 +510,18 @@ def test_issue_29832():
     assert ((1 + O((x + 4)**2, (x, -4))) * (x + 4)).expand() == 4 + x + O((x + 4)**3, (x, -4))
     assert ((1 + O((x - 5)**3, (x, 5))) * (x + 2)).expand() == 2 + x + O((x - 5)**3, (x, 5))
     assert ((1 + O((x - 5)**2, (x, 5))) * (x - 5)**3).expand() == ((x - 5)**3).expand() + O((x - 5)**5, (x, 5))
+
+
+def test_issue_31923():
+    n = Symbol('n', integer=True, positive=True)
+    bound = O(n**2, (n, oo))
+    g = n**(2 + 1/n)
+
+    assert g in bound
+    assert O(g, (n, oo)) in bound
+    assert n**(2 + 1/log(n + 1)) in bound
+    assert n**(2 + 1/sqrt(log(n))) not in bound
+    assert n**3 not in bound
+
+    t = Symbol('t', positive=True)
+    assert t**(2 - t) in O(t**2, t)
