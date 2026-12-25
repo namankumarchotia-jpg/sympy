@@ -72,19 +72,38 @@ def strlines(s, c=64, short=False):
     if '\n' in s:
         return rawlines(s)
     q = '"' if repr(s).startswith('"') else "'"
-    q = (q,)*2
     if '\\' in s:  # use r-string
-        m = '(\nr%s%%s%s\n)' % q
-        j = '%s\nr%s' % q
-        c -= 3
-    else:
-        m = '(\n%s%%s%s\n)' % q
-        j = '%s\n%s' % q
-        c -= 2
+        c = max(c - 3, 1)
+        out = []
+        while s:
+            end = min(c, len(s))
+            trailing = len(s[:end]) - len(s[:end].rstrip('\\'))
+            if trailing % 2:
+                if end < len(s) and end > 1:
+                    end -= 1
+                elif end == 1 and len(s) > 1:
+                    end = 2
+                elif end > 1:
+                    out.append('r%s%s%s' % (q, s[:end - 1], q))
+                    out.append('%s\\\\%s' % (q, q))
+                    s = ''
+                    break
+                else:
+                    out.append('%s\\\\%s' % (q, q))
+                    s = ''
+                    break
+            out.append('r%s%s%s' % (q, s[:end], q))
+            s = s[end:]
+        if short and len(out) == 1:
+            return out[0]
+        return '(\n%s\n)' % '\n'.join(out)
+    m = '(\n%s%%s%s\n)' % (q, q)
+    j = '%s\n%s' % (q, q)
+    c -= 2
     out = []
     while s:
         out.append(s[:c])
-        s=s[c:]
+        s = s[c:]
     if short and len(out) == 1:
         return (m % out[0]).splitlines()[1]  # strip bounding (\n...\n)
     return m % j.join(out)

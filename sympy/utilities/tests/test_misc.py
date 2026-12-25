@@ -1,4 +1,5 @@
 from __future__ import annotations
+from ast import literal_eval
 from textwrap import dedent
 import sys
 from subprocess import Popen, PIPE
@@ -102,6 +103,11 @@ def test_strlines():
         ')')
     q = 'this\nother line'
     assert strlines(q) == rawlines(q)
+    assert literal_eval(strlines(r'ab\cd', 6)) == r'ab\cd'
+    assert literal_eval(strlines(r'ab\cd\ef', 6)) == r'ab\cd\ef'
+    assert literal_eval(strlines(r'\ab', 4)) == r'\ab'
+    assert literal_eval(strlines('ab\\')) == 'ab\\'
+    assert literal_eval(strlines('\\')) == '\\'
 
 
 def test_translate_args():
